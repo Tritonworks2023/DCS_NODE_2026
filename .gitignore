@@ -1,0 +1,84 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Dependency directories
+node_modules/
+
+# Environment files
+.env
+.env.*
+
+# Firebase service accounts
+*.json
+
+# Secret keys
+*.pem
+*.key
+
+# Build folders
+dist/
+build/
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Temporary files
+tmp/
+temp/
+
+# Uploads
+uploads/
+public/uploads/
+
+# PM2
+.pm2/
+
+# Nodemon
+.nodemon/
+
+# Cache
+.cache/
+
+# Parcel / Next / Nuxt
+.next/
+.nuxt/
+.parcel-cache/
+
+# Mac
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+
+# Windows
+ehthumbs.db
+Desktop.ini
+
+# Mongo dump
+dump/
+
+# Generated QR images if stored locally
+qrcodes/
+
+# Package lock optional
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+
+/**
+ * Module dependencies.
+ */
+var app = require("../src/index");
+var debug = require("debug")("community:server");
+var http = require("http");
+
+/**
+ * Get port from environment and store in Express.
+ */
+const { Server } = require("socket.io");
+const Message = require("../src/model/messages.mode");
+
+var port = normalizePort(process.env.PORT || "3000");
+app.set("port", port);
+
+/**
+ * Create HTTP server.
+ */
+var server = http.createServer(app);
+var numUsers = 0;
+// require("../src/helpers/channel")(server, numUsers);
+var server = http.createServer(app);
+
+// Attach socket.io to this server
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"]
+  }
+});
+
+// Your socket.io logic here
+let userSocketMap = {};
+
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
+  // Check if receiver is online
+socket.on("check_user_online", (receiverId, callback) => {
+  const isOnline = !!(userSocketMap[receiverId] && userSocketMap[receiverId].length > 0);
+  
+  if (typeof callback === "function") {
+    // Respond back to the sender via callback
+    callback({ receiverId, online: isOnline });
+  } else {
+    // Or emit an event if not using callback
+    socket.emit("user_online_status", { receiverId, online: isOnline });
+  }
+});
+
+
+  socket.on("register", (userId) => {
+    if (!userSocketMap[userId]) {
+      userSocketMap[userId] = [];
+    }
+    userSocketMap[userId].push(socket.id);
+    console.log(`Registered ${userId} with socket ${socket.id}`);
+  });
+
+  socket.on("private_message", ({ senderId, receiverId, message }) => {
+    const timestamp = new Date().toISOString();
+
+    try {
+    Message.create({ senderId, receiverId, message, timestamp });
+  } catch (err) {
+    console.error("❌ Failed to save message:", err);
+  }
+
+    const receiverSockets = userSocketMap[receiverId] || [];
+     const isReceiverOnline = receiverSockets.length > 0;
+    receiverSockets.forEach((sockId) => {
+      io.to(sockId).emit("receive_message", { senderId, message, timestamp,receiverOnline: isReceiverOnline });
+    });
+
+    const senderSockets = userSocketMap[senderId] || [];
+    senderSockets.forEach((sockId) => {
+      if (sockId !== socket.id) {
+        io.to(sockId).emit("message_sent", { receiverId, message, timestamp });
+      }
+    });
+  });
+
+  socket.on("force_disconnect_user", (targetUserId) => {
+    const targetSockets = userSocketMap[targetUserId] || [];
+    targetSockets.forEach((sockId) => {
+      io.to(sockId).emit("force_disconnect");
+      io.sockets.sockets.get(sockId)?.disconnect(true);
+    });
+    delete userSocketMap[targetUserId];
+  });
+
+  socket.on("disconnect", () => {
+    for (const userId in userSocketMap) {
+      userSocketMap[userId] = userSocketMap[userId].filter(
+        (id) => id !== socket.id
+      );
+      if (userSocketMap[userId].length === 0) {
+        delete userSocketMap[userId];
+      }
+    }
+    console.log("User disconnected:", socket.id);
+  });
+});
+
+// Listen
+server.listen(port);
+server.on("error", onError);
+server.on("listening", onListening);
+
+/**
+ * Normalize a port into a number, string, or false.
+ */
+function normalizePort(val) {
+  var port = parseInt(val, 10);
+  if (isNaN(port)) return val;
+  if (port >= 0) return port;
+  return false;
+}
+
+/**
+ * Event listener for HTTP server "error" event.
+ */
+
+function onError(error) {
+  if (error.syscall !== "listen") throw error;
+  var bind = typeof port === "string" ? "Pipe " + port : "Port " + port;
+  // handle specific listen errors with friendly messages
+  switch (error.code) {
+    case "EACCES":
+      console.error(bind + " requires elevated privileges");
+      process.exit(1);
+      break;
+    case "EADDRINUSE":
+      console.error(bind + " is already in use");
+      process.exit(1);
+      break;
+    default:
+      throw error;
+  }
+}
+
+/**
+ * Event listener for HTTP server "listening" event.
+ */
+
+function onListening() {
+  var addr = server.address();
+  var bind = typeof addr === "string" ? "pipe " + addr : "port " + addr.port;
+  debug("Listening on " + bind);
+  console.log("Server is listening on " + bind);
+}

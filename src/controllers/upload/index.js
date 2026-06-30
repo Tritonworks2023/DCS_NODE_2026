@@ -1,0 +1,41 @@
+const { Router } = require("express");
+const router = Router();
+
+const { fileUpload } = require("./post");
+const { deleteUploadedFile } = require("./delete");
+const { bulkUserUpload } = require("./bulkuser");
+const { bulkCondoUpload } = require("./bulkCondo");
+const { bulkPointTracking } = require("./bulkpointTrack");
+const { docPointTracking } = require("./genereteQrDoc");
+const { bulkAsset } = require("./currentassets");
+const { bulkLiability } = require("./liability");
+const { bulkTransactionCode } = require("./bulktransactioncode");
+const { bulkSupplierUpload } = require("./supplierUpload");
+const { findMissingdata } = require("./bulkmisseddata");
+const { bulkPayrollData } = require("./bulkpayrolldetail");
+const { bulkTransactionCodeSupplier } = require("./supplierTranCode");
+const { bulkOwnerUpload } = require("./bulkowner");
+const { bulkAccountNumber } = require("./bulkAccountNumber");
+// const { getsignedUrl } = require("./getsignedUrl");
+const { doorAccessQr } = require("./doorAccessQr");
+const { verifyToken } = require("../../utils");
+
+router.post("/", fileUpload);
+router.post("/doorAccessQr", doorAccessQr);
+// router.post("/getsignedurl", getsignedUrl);
+router.post("/remove", verifyToken, deleteUploadedFile);
+router.post("/bulkuser", bulkUserUpload);
+router.post("/bulkcurrentassets", bulkAsset);
+router.post("/bulkcondo", bulkCondoUpload);
+router.post("/findmissed", findMissingdata);
+router.post("/bulktransactioncode", bulkTransactionCode);
+router.post("/bulksupplier", bulkSupplierUpload);
+router.post("/bulkliability", bulkLiability);
+router.post("/bulkpointtrack", bulkPointTracking);
+router.post("/bulkpayroll", bulkPayrollData);
+router.post("/docqr", docPointTracking);
+router.post("/trncode_supplier", bulkTransactionCodeSupplier);
+router.post("/owner_upload", bulkOwnerUpload);
+router.post("/bank_upload", bulkAccountNumber);
+
+module.exports = router;
