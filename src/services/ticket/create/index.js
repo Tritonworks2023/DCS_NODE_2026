@@ -1,13 +1,13 @@
 const model = require("../../../model/index");
 const moment = require("moment");
 const mongoose = require("mongoose");
-const { sendMessage } = require("../../../helper");
+const { sendMessage, service_account } = require("../../../helper");
 const ObjectId = mongoose.Types.ObjectId;
 
-const service_account = {
-  MANAGER: "dcs-maju-468b3-firebase-adminsdk-fbsvc-9549f0fbf3",
-  CONNECT: "hive-connect-8a75d-firebase-adminsdk-fbsvc-a4cee211eb",
-};
+// const service_account = {
+//   MANAGER: "dcs-maju-468b3-firebase-adminsdk-fbsvc-9549f0fbf3",
+//   CONNECT: "hive-connect-8a75d-firebase-adminsdk-fbsvc-a4cee211eb",
+// };
 
 const findUserOrEmployee = async (id) => {
   if (!id) return null;
