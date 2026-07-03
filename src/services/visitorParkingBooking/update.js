@@ -9,28 +9,27 @@ const model = require("../../model/index");
 //   return data;
 // };
 
-
 const service_account = {
-  MANAGER: "hive-manager-7bd11-firebase-adminsdk-fbsvc-14c3fe9c70",
+  MANAGER: "dcs-maju-468b3-firebase-adminsdk-fbsvc-9549f0fbf3",
   CONNECT: "hive-connect-8a75d-firebase-adminsdk-fbsvc-a4cee211eb",
 };
 const updateVisitorParkingBooking = async (id, payload) => {
-  console.log('payload', payload);
+  console.log("payload", payload);
 
   // Update the booking record and return the updated document
   const data = await model.visitorParkingBookingModel.findOneAndUpdate(
     { _id: id },
     { ...payload },
-    { new: true } // get updated document
+    { new: true }, // get updated document
   );
 
   // Populate user and community references
   const getDetails = await model.visitorParkingBookingModel
     .findOne({ _id: id })
-    .populate("community_user_id")  // user model
-    .populate("community_id");   
+    .populate("community_user_id") // user model
+    .populate("community_id");
 
-  console.log('getDetails', getDetails);
+  console.log("getDetails", getDetails);
 
   let actionMessage = "";
   let title = "";
@@ -55,6 +54,5 @@ const updateVisitorParkingBooking = async (id, payload) => {
 
   return data;
 };
-
 
 module.exports = { updateVisitorParkingBooking };

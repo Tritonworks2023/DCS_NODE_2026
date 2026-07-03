@@ -5,7 +5,7 @@ const { sendMessage } = require("../../../helper");
 const ObjectId = mongoose.Types.ObjectId;
 
 const service_account = {
-  MANAGER: "hive-manager-7bd11-firebase-adminsdk-fbsvc-14c3fe9c70",
+  MANAGER: "dcs-maju-468b3-firebase-adminsdk-fbsvc-9549f0fbf3",
   CONNECT: "hive-connect-8a75d-firebase-adminsdk-fbsvc-a4cee211eb",
 };
 
@@ -35,7 +35,7 @@ const requestTicketMobile = async (payload) => {
         createdAt: { $gte: dateTime },
       },
       {},
-      { sort: { createdAt: -1 } }
+      { sort: { createdAt: -1 } },
     )
     .limit(1);
 
@@ -46,22 +46,22 @@ const requestTicketMobile = async (payload) => {
   });
 
   // Get first letter of each word and make uppercase
-const initials = community.communinity_name
-  .split(" ")               // split by spaces
-  .map(word => word[0])     // get first character
-  .join("")                 // combine them
-  .toUpperCase();           // ensure uppercase
+  const initials = community.communinity_name
+    .split(" ") // split by spaces
+    .map((word) => word[0]) // get first character
+    .join("") // combine them
+    .toUpperCase(); // ensure uppercase
 
   if (!payload.ticket_no) {
-  if (!record.length) {
-    count = "1".padStart(3, "0");
-    payload.ticket_no = `${initials}${currentDate.format("YYMMDD")}${count}`;
-  } else {
-    const lastRecordCount = record[0].ticket_no.slice(-3); // ✅ get last 3 digits
-    count = `${Number(lastRecordCount) + 1}`.padStart(3, "0");
-    payload.ticket_no = `${initials}${currentDate.format("YYMMDD")}${count}`;
+    if (!record.length) {
+      count = "1".padStart(3, "0");
+      payload.ticket_no = `${initials}${currentDate.format("YYMMDD")}${count}`;
+    } else {
+      const lastRecordCount = record[0].ticket_no.slice(-3); // ✅ get last 3 digits
+      count = `${Number(lastRecordCount) + 1}`.padStart(3, "0");
+      payload.ticket_no = `${initials}${currentDate.format("YYMMDD")}${count}`;
+    }
   }
-}
 
   const createRecord = await model.taskModel.create({
     ...payload,
@@ -91,7 +91,7 @@ const initials = community.communinity_name
       await sendMessage(notify, service);
     }
   }
-if (payload.assigned_to) {
+  if (payload.assigned_to) {
     const assignedPerson = await findUserOrEmployee(payload.assigned_to);
     console.log("ASSIGNED PERSON:", assignedPerson);
 
@@ -115,7 +115,6 @@ if (payload.assigned_to) {
       await sendMessage(notifyAssigned, serviceAssigned);
     }
   }
-
 
   return createRecord;
 };

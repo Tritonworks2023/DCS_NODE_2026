@@ -45,7 +45,7 @@ const { errorMsg } = require("../../../utils");
 // };
 
 const service_account = {
-  MANAGER: "hive-manager-7bd11-firebase-adminsdk-fbsvc-14c3fe9c70",
+  MANAGER: "dcs-maju-468b3-firebase-adminsdk-fbsvc-9549f0fbf3",
   CONNECT: "hive-connect-8a75d-firebase-adminsdk-fbsvc-a4cee211eb",
 };
 
@@ -66,7 +66,7 @@ const findUserOrEmployee = async (id) => {
 const updateTicketStatusRecord = async (ticketNo, payload) => {
   console.log(
     ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>UPDATE PAYLOAD:<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<",
-    payload
+    payload,
   );
 
   if (payload.raised_by === "") payload.raised_by = null;
@@ -82,7 +82,7 @@ const updateTicketStatusRecord = async (ticketNo, payload) => {
   const oldStatus = oldTicket.status;
   console.log(
     ">>>>>>>>>>>>>>>>>>oldStatus<<<<<<<<<<<<<<<<<<<<<<<<<",
-    oldStatus
+    oldStatus,
   );
   const oldAssignedTo = oldTicket.assigned_to?.toString();
 
@@ -90,7 +90,7 @@ const updateTicketStatusRecord = async (ticketNo, payload) => {
   const updatedTicket = await model.ticketModel.findOneAndUpdate(
     { ticket_no: ticketNo },
     { $set: payload },
-    { new: true }
+    { new: true },
   );
 
   // 3️⃣ If no change → exit
@@ -130,11 +130,11 @@ const updateTicketStatusRecord = async (ticketNo, payload) => {
       let updatedByName = "";
       if (updatedTicket.updated_by) {
         const updatedBy = await findUserOrEmployee(
-          updatedTicket.updated_by.toString()
+          updatedTicket.updated_by.toString(),
         );
         console.log(
           ">>>>>>>>>>>>>>>>>>>>>>>updatedBy<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<,",
-          updatedBy
+          updatedBy,
         );
 
         if (updatedBy) {

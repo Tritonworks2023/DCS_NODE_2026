@@ -6,7 +6,7 @@ const fs = require("fs");
 // 1. Load Dynamic Service Account
 // ===============================
 function loadServiceAccount(accountName) {
-  const filePath = path.join(__dirname, `${accountName}.json`);
+  const filePath = path.join(__dirname, "..", `${accountName}.json`);
 
   if (!fs.existsSync(filePath)) {
     throw new Error(`❌ Service account file not found: ${filePath}`);
@@ -32,7 +32,7 @@ function initFirebase(serviceAccountName) {
     {
       credential: admin.credential.cert(serviceAccount),
     },
-    serviceAccountName // give unique app name
+    serviceAccountName, // give unique app name
   );
 
   firebaseApps[serviceAccountName] = app;
@@ -54,6 +54,14 @@ async function sendMessage(payload, serviceAccountName) {
       body: payload.body,
     },
     data: payload.data || {},
+    apns: {
+      payload: {
+        aps: {
+          sound: payload.sound || "default",
+          badge: payload.badge ?? 1,
+        },
+      },
+    },
   };
 
   try {

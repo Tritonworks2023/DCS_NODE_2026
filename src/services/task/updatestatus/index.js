@@ -3,7 +3,7 @@ const model = require("../../../model/index");
 const { errorMsg } = require("../../../utils");
 
 const service_account = {
-  MANAGER: "hive-manager-7bd11-firebase-adminsdk-fbsvc-14c3fe9c70",
+  MANAGER: "dcs-maju-468b3-firebase-adminsdk-fbsvc-9549f0fbf3",
   CONNECT: "hive-connect-8a75d-firebase-adminsdk-fbsvc-a4cee211eb",
 };
 
@@ -42,7 +42,10 @@ const findUserOrEmployee = async (id) => {
 // };
 
 const updateTicketStatusRecord = async (ticketNo, payload) => {
-  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>UPDATE PAYLOAD:<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<", payload);
+  console.log(
+    ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>UPDATE PAYLOAD:<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<",
+    payload,
+  );
 
   // 1️⃣ Find existing ticket
   const oldTicket = await model.taskModel.findOne({ ticket_no: ticketNo });
@@ -53,14 +56,17 @@ const updateTicketStatusRecord = async (ticketNo, payload) => {
 
   // Store old values for comparison
   const oldStatus = oldTicket.status;
-  console.log('>>>>>>>>>>>>>>>>>>oldStatus<<<<<<<<<<<<<<<<<<<<<<<<<', oldStatus)
+  console.log(
+    ">>>>>>>>>>>>>>>>>>oldStatus<<<<<<<<<<<<<<<<<<<<<<<<<",
+    oldStatus,
+  );
   const oldAssignedTo = oldTicket.assigned_to?.toString();
 
   // 2️⃣ Update ticket
   const updatedTicket = await model.taskModel.findOneAndUpdate(
     { ticket_no: ticketNo },
     { $set: payload },
-    { new: true }
+    { new: true },
   );
 
   // 3️⃣ If no change → exit
@@ -70,12 +76,11 @@ const updateTicketStatusRecord = async (ticketNo, payload) => {
   // 4️⃣ Check STATUS CHANGE
   // -------------------------------
   if (payload.status && payload.status !== oldStatus) {
-
     console.log(">>>>>>>>>>>>>>>>>>>>STATUS CHANGED<<<<<<<<<<<<<<<<<<<<<<");
- 
+
     if (updatedTicket.raised_by) {
       const creator = await findUserOrEmployee(updatedTicket.assigned_to);
-      console.log('creator', creator)
+      console.log("creator", creator);
 
       if (creator && creator.data.fb_token) {
         const service =
@@ -97,10 +102,7 @@ const updateTicketStatusRecord = async (ticketNo, payload) => {
   // -------------------------------
   // 5️⃣ Check ASSIGNED_TO CHANGE
   // -------------------------------
-  if (
-    payload.assigned_to &&
-    payload.assigned_to.toString() !== oldAssignedTo
-  ) {
+  if (payload.assigned_to && payload.assigned_to.toString() !== oldAssignedTo) {
     const assignedPerson = await findUserOrEmployee(payload.assigned_to);
 
     if (assignedPerson && assignedPerson.data.fb_token) {

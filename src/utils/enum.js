@@ -62,7 +62,7 @@ const billplzCollection = {
 };
 
 const service_account = {
-  MANAGER: "hive-manager-7bd11-firebase-adminsdk-fbsvc-14c3fe9c70",
+  MANAGER: "dcs-maju-468b3-firebase-adminsdk-fbsvc-9549f0fbf3",
   CONNECT: "hive-connect-8a75d-firebase-adminsdk-fbsvc-a4cee211eb",
 };
 
